@@ -1,0 +1,24 @@
+#!/usr/bin/env -S dotnet run --file
+#:package Lestaly.General@0.148.0
+#:package Kokuban@0.2.0
+#:property PublishAot=false
+#:include .env-helper.cs
+using System.Text.Json.Nodes;
+using Lestaly;
+
+return await Paved.ProceedAsync(async () =>
+{
+    using var signal = new SignalCancellationPeriod();
+    var config = new ServiceConfig(ThisSource.Directory());
+
+    Console.WriteLine("テスタのAPIトークンを読み込み ...");
+    var forgejoToken = await config.ApiKeys.TesterTokenFile.LoadTokenAsync(signal.Token) ?? throw new Exception("トークン情報を読み取れない");
+    if (forgejoToken.Service.AbsoluteUri != config.Instance.Url.AbsoluteUri) throw new Exception("保存情報が対象と合わない");
+
+    Console.WriteLine("開発用設定ファイルの更新 ...");
+    var appSettings = await config.Playground.AppSettingsFile.ReadRoughJsonAsync<JsonNode>() ?? throw new Exception("設定ファイルを読み取れない");
+    appSettings["Mcp"]?["Forgejo"]?["Url"] = config.Playground.AppServiceUrl;
+    appSettings["Mcp"]?["Forgejo"]?["ApiToken"] = forgejoToken.Token;
+    await config.Playground.AppSettingsFile.WritePrettyJsonAsync(appSettings);
+
+});

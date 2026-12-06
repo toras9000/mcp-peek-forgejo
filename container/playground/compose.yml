@@ -1,7 +1,7 @@
 name: mcp-peek-forgejo-playground
 
 services:
-  app:
+  mcp:
     image: ghcr.io/toras9000/mcp-peek-forgejo:latest
     restart: unless-stopped
     ports:
@@ -15,3 +15,5 @@ services:
           create_host_path: false
     environment:
       - TZ=JST-9
+    extra_hosts:
+      - app-host.internal:host-gateway

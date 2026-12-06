@@ -90,6 +90,16 @@ public class ServiceConfig(DirectoryInfo dir)
         public FileInfo AppSettingsFile { get; } = dir.FindFileAncestor("mcp-peek-forgejo.slnx")!.Directory!.RelativeFile("src/appsettings.Development.json");
     }
 
+    /// <summary>試験実行関連の設定</summary>
+    public class PlaygroundConfig(DirectoryInfo dir)
+    {
+        /// <summary>試験実行用設定ファイル</summary>
+        public FileInfo AppSettingsFile { get; } = dir.FindFileAncestor("mcp-peek-forgejo.slnx")!.Directory!.RelativeFile("container/playground/assets/appsettings.json");
+
+        /// <summary>試験実行用アクセス先Forgejo</summary>
+        public string AppServiceUrl { get; } = "http://app-host.internal:3880";
+    }
+
     /// <summary>サービスインスタンス設定</summary>
     public InstanceConfig Instance { get; } = new();
 
@@ -110,6 +120,9 @@ public class ServiceConfig(DirectoryInfo dir)
 
     /// <summary>開発関連の設定</summary>
     public DevelopConfig Develop { get; } = new(dir);
+
+    /// <summary>試験実行発関連の設定</summary>
+    public PlaygroundConfig Playground { get; } = new(dir);
 }
 
 
